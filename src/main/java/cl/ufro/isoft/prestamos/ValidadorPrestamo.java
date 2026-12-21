@@ -1,21 +1,13 @@
 package cl.ufro.isoft.prestamos;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 public class ValidadorPrestamo {
@@ -32,10 +24,10 @@ public class ValidadorPrestamo {
     private static final Map<String, Integer> PLAZO_MAXIMO_POR_TIPO =
             Map.of("estudiante", 7, "funcionario", 10, "docente", 14);
 
-    private final Set<String> codigosCatalogo;
+    private final GestorCsv catalogo;
 
     public ValidadorPrestamo() {
-        this.codigosCatalogo = cargarCatalogo();
+        this.catalogo = new GestorCsv(RUTA_CATALOGO);
     }
 
     public ResultadoValidacion validar(String cadena) {
@@ -70,7 +62,7 @@ public class ValidadorPrestamo {
         if (!FORMATO_CODIGO.matcher(codigo).matches()) {
             return "Formato de código no válido";
         }
-        if (!codigosCatalogo.contains(codigo)) {
+        if (!catalogo.contieneCodigo(codigo)) {
             return "Código no encontrado en el catálogo";
         }
         return null;
@@ -147,27 +139,6 @@ public class ValidadorPrestamo {
         if (mensaje != null) {
             errores.add(new ErrorCampo(campo, mensaje));
         }
-    }
-
-    private static Set<String> cargarCatalogo() {
-        InputStream recurso = ValidadorPrestamo.class.getClassLoader().getResourceAsStream(RUTA_CATALOGO);
-        if (recurso == null) {
-            throw new IllegalStateException("No se encontró el recurso " + RUTA_CATALOGO);
-        }
-        Set<String> codigos = new HashSet<>();
-        try (BufferedReader lector = new BufferedReader(new InputStreamReader(recurso, StandardCharsets.UTF_8))) {
-            lector.readLine();
-            String linea;
-            while ((linea = lector.readLine()) != null) {
-                String codigo = linea.split(",", -1)[0].trim();
-                if (!codigo.isEmpty()) {
-                    codigos.add(codigo);
-                }
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo leer el recurso " + RUTA_CATALOGO, e);
-        }
-        return Set.copyOf(codigos);
     }
 
     public record ResultadoValidacion(boolean valido, List<ErrorCampo> errores) {
