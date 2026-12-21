@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class ValidadorPrestamo {
 
     private static final int CANTIDAD_CAMPOS = 5;
