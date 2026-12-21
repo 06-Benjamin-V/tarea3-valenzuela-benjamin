@@ -28,15 +28,14 @@ final class GestorCsv {
         }
         Set<String> codigos = new HashSet<>();
         try (BufferedReader lector = new BufferedReader(new InputStreamReader(entrada, StandardCharsets.UTF_8))) {
-            if (lector.readLine() == null) {
-                return Set.of();
-            }
+            boolean primeraLinea = true;
             String linea;
             while ((linea = lector.readLine()) != null) {
                 String codigo = linea.split(",", -1)[0].trim();
-                if (!codigo.isEmpty()) {
+                if (!primeraLinea && !codigo.isEmpty()) {
                     codigos.add(codigo);
                 }
+                primeraLinea = false;
             }
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo leer el recurso " + recurso, e);
