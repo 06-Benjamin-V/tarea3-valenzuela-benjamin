@@ -28,7 +28,9 @@ final class GestorCsv {
         }
         Set<String> codigos = new HashSet<>();
         try (BufferedReader lector = new BufferedReader(new InputStreamReader(entrada, StandardCharsets.UTF_8))) {
-            lector.readLine();
+            if (lector.readLine() == null) {
+                return Set.of();
+            }
             String linea;
             while ((linea = lector.readLine()) != null) {
                 String codigo = linea.split(",", -1)[0].trim();

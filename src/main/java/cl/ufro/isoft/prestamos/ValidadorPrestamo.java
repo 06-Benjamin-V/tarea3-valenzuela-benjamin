@@ -1,6 +1,7 @@
 package cl.ufro.isoft.prestamos;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
@@ -104,7 +105,7 @@ public class ValidadorPrestamo {
         if (fechaPrestamo == null) {
             return "Formato de fecha no válido";
         }
-        if (fechaPrestamo.isAfter(LocalDate.now())) {
+        if (fechaPrestamo.isAfter(LocalDate.now(ZoneId.systemDefault()))) {
             return "La fecha de préstamo no puede ser posterior a la fecha actual";
         }
         return null;
